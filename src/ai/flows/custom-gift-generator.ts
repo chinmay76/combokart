@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview AI-powered flow to generate custom gift kit ideas for ComboKart.
@@ -24,11 +25,9 @@ const CustomGiftOutputSchema = z.object({
       ideaName: z.string().describe('A creative and catchy name for the gift kit idea.'),
       description: z.string().describe('A brief, appealing description of the kit.'),
       items: z.array(z.string()).describe('A list of specific items to include in the kit.'),
-      estimatedCost: z.number().describe('The estimated cost for the business to assemble this kit. This is NOT for the customer.'),
-      suggestedPrice: z.number().describe('The suggested selling price to the customer, which should be within their budget.'),
-      internalNotes: z.string().describe('Internal-facing notes FOR THE BUSINESS OWNER ONLY. Explain the profit rationale (cost vs. price) and sourcing ideas. This is not for the customer.'),
+      suggestedPrice: z.number().describe('The suggested selling price to the customer, which should be within their budget and profitable for the business.'),
     })
-  ).describe('An array of 2-3 custom gift ideas.'),
+  ).describe('An array of 2-3 profitable and creative custom gift ideas.'),
 });
 export type CustomGiftOutput = z.infer<typeof CustomGiftOutputSchema>;
 
@@ -49,9 +48,8 @@ Your task is to generate 2-3 creative and profitable custom gift kit ideas based
 **Business Context:**
 - We are based in Mumbai, India.
 - We focus on handmade, personal touches.
-- Profitability is key. We aim for a profit margin of at least 30-40%.
-- The final suggested price for the customer MUST NOT exceed their stated budget per kit.
-- The estimated cost to create the kit should be significantly lower than the customer's budget. A good target for our cost is 60-70% of the customer's budget. This cost is for internal calculation and must not be shown to the customer.
+- **Profitability is key.** When you suggest a price, you MUST ensure there is a healthy profit margin for the business (at least 30-40%). This means the items you choose should be cost-effective.
+- The final 'suggestedPrice' for the customer MUST NOT exceed their stated budget per kit.
 
 **Customer Request:**
 - Occasion: {{{occasion}}}
@@ -61,13 +59,10 @@ Your task is to generate 2-3 creative and profitable custom gift kit ideas based
 
 **Instructions:**
 1.  Generate 2-3 distinct and creative ideas for a combo kit that fits the customer's request.
-2.  For each idea, provide a catchy name, a customer-facing description, and a list of items to include.
-3.  For each idea, calculate an 'estimatedCost' (our internal cost to make the kit) and a 'suggestedPrice' (what we'll charge the customer).
-4.  The 'suggestedPrice' must be less than or equal to the customer's 'budgetPerKit'.
-5.  The 'estimatedCost' should be calculated to ensure a healthy profit margin (aim for our cost to be 60-70% of the customer's budget).
-6.  Provide 'internalNotes' for each idea. THIS IS FOR THE BUSINESS OWNER ONLY AND MUST NOT BE SHOWN TO THE CUSTOMER. These notes should explain the profitability (e.g., "Cost is ₹300, selling at ₹499 for a ~40% margin") and suggest why the items are a smart, cost-effective choice.
-7.  Think about sourcing items locally in Mumbai to keep costs down. Suggest items that are generally affordable but look premium when packaged well.
-8.  Format the output as a JSON object that strictly adheres to the output schema. Do not include any fields not in the schema.`,
+2.  For each idea, provide a catchy name, a customer-facing description, a list of items, and a \`suggestedPrice\`.
+3.  The \`suggestedPrice\` must be profitable, and less than or equal to the customer's \`budgetPerKit\`.
+4.  To ensure profitability, choose items that are generally affordable but look premium when packaged well. Think about sourcing locally in Mumbai.
+5.  Format the output as a JSON object that strictly adheres to the output schema. Do not include any fields not in the schema.`,
 });
 
 const customGiftGeneratorFlow = ai.defineFlow(
