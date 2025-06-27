@@ -102,7 +102,7 @@ export function CustomOrderForm() {
                             <FormItem>
                                 <FormLabel>Your Name</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="e.g., Priya Sharma" {...field} />
+                                    <Input placeholder="e.g., Chinmay Gujar" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>

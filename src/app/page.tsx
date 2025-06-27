@@ -18,7 +18,7 @@ const benefits = [
 ];
 
 const testimonials = [
-  { name: 'Priya S.', quote: 'The Rakhi kit was absolutely beautiful! My brother loved it. The delivery was super quick too. Highly recommended! ❤️', stars: 5 },
+  { name: 'Sneha S.', quote: 'The Rakhi kit was absolutely beautiful! My brother loved it. The delivery was super quick too. Highly recommended! ❤️', stars: 5 },
   { name: 'Rohan M.', quote: 'Ordered Diwali hampers for my office staff. The quality and packaging were top-notch. Everyone was so happy. Great job, ComboKart!', stars: 5 },
   { name: 'Anjali K.', quote: 'I needed a last-minute return gift set for my daughter\'s birthday. They created a custom set for me within my budget. So helpful!', stars: 5 },
 ];
