@@ -8,13 +8,7 @@ import { LoaderCircle, Search, Share2, Info } from 'lucide-react';
 import type { TrackingResult } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { generateWhatsAppDeliveryMessage } from '@/utils/whatsapp';
-
-// This server action could be in a separate file like 'app/track-order/actions.ts'
-async function getTrackingInfoAction(orderId: string): Promise<TrackingResult> {
-    'use server';
-    const { trackOrder } = await import('@/api/shiprocket');
-    return trackOrder(orderId);
-}
+import { getTrackingInfoAction } from '@/app/track-order/actions';
 
 type TrackOrderProps = {
     initialOrderId?: string;
