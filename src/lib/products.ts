@@ -1,3 +1,4 @@
+
 import type { Product } from './types';
 
 const products: Product[] = [
@@ -96,6 +97,54 @@ const products: Product[] = [
     category: 'Diwali',
     deliveryTime: '3-4 days in Mumbai',
     aiHint: 'corporate gift'
+  },
+  {
+    id: '9',
+    name: 'Vibrant Holi Celebration Kit',
+    slug: 'vibrant-holi-kit',
+    description: 'Celebrate the festival of colors with this all-in-one Holi kit. Contains organic gulal, pichkari, and festive sweets.',
+    whatsInside: ['2 packets of Organic Gulal (100g each)', '1 Water Gun (Pichkari)', '1 packet of Gujiya sweets', '1 packet of Thandai mix'],
+    price: 799,
+    images: ['https://placehold.co/600x600.png'],
+    category: 'Gifting',
+    deliveryTime: '2-3 days in Mumbai',
+    aiHint: 'holi festival gifts'
+  },
+  {
+    id: '10',
+    name: 'Get Well Soon Care Package',
+    slug: 'get-well-soon-package',
+    description: 'Send a bundle of comfort and care to a loved one. This thoughtful package is designed to bring a little sunshine to their day.',
+    whatsInside: ['A cozy mug', 'Herbal tea selection', 'A comforting book', 'A handwritten "Get Well" card', 'A small jar of honey'],
+    price: 950,
+    images: ['https://placehold.co/600x600.png'],
+    category: 'Gifting',
+    deliveryTime: '2-3 days in Mumbai',
+    aiHint: 'get well gift'
+  },
+  {
+    id: '11',
+    name: '"Self-Care Sunday" Kit',
+    slug: 'self-care-sunday-kit',
+    description: 'The perfect kit to unwind and relax. Treat yourself or a friend to a mini spa day at home.',
+    whatsInside: ['Scented Candle', 'Aromatherapy bath bomb', 'Sheet face mask', 'A bar of artisanal chocolate', 'A calming playlist QR code'],
+    price: 850,
+    images: ['https://placehold.co/600x600.png', 'https://placehold.co/600x600.png'],
+    category: 'Gifting',
+    deliveryTime: '2-3 days in Mumbai',
+    aiHint: 'spa gift set'
+  },
+  {
+    id: '12',
+    name: '"New Mom & Baby" Hamper',
+    slug: 'new-mom-baby-hamper',
+    description: 'A thoughtful gift for the new mother and her little one. Includes essentials for both.',
+    whatsInside: ['Organic baby lotion', 'A soft cotton baby onesie', 'Lactation tea for mom', 'Nourishing snack bar for mom', 'A cute rattle toy'],
+    price: 1499,
+    images: ['https://placehold.co/600x600.png'],
+    category: 'Gifting',
+    deliveryTime: '2-3 days in Mumbai',
+    aiHint: 'baby shower gift'
   }
 ];
 
