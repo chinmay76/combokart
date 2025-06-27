@@ -8,19 +8,17 @@ import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartProvider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Info } from 'lucide-react';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name is required'),
   phone: z.string().min(10, 'A valid phone number is required'),
   address: z.string().min(10, 'A detailed address is required'),
   pincode: z.string().length(6, 'Pincode must be 6 digits'),
-  paymentMethod: z.enum(['cod', 'upi'], {
-    required_error: 'You need to select a payment method.',
-  }),
 });
 
 export function CheckoutForm() {
@@ -35,7 +33,6 @@ export function CheckoutForm() {
             phone: '',
             address: '',
             pincode: '',
-            paymentMethod: 'cod',
         },
     });
 
@@ -45,17 +42,17 @@ export function CheckoutForm() {
         clearCart();
         
         toast({
-            title: 'Order Placed Successfully! 🥳',
-            description: 'Thank you for your purchase. We will be in touch shortly.',
+            title: 'Order Request Sent! 🥳',
+            description: 'Please complete the prepayment to confirm your order.',
         });
         
-        router.push(`/order-success?payment=${values.paymentMethod}`);
+        router.push(`/order-success?payment=upi`);
     }
 
     return (
         <Card className="shadow-lg">
             <CardHeader>
-                <CardTitle>Delivery & Payment</CardTitle>
+                <CardTitle>Delivery Details</CardTitle>
                 <CardDescription>Enter your details to complete the order.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -90,40 +87,13 @@ export function CheckoutForm() {
                             </FormItem>
                         )} />
                         
-                        <FormField
-                          control={form.control}
-                          name="paymentMethod"
-                          render={({ field }) => (
-                            <FormItem className="space-y-3">
-                              <FormLabel>Payment Method</FormLabel>
-                              <FormControl>
-                                <RadioGroup
-                                  onValueChange={field.onChange}
-                                  defaultValue={field.value}
-                                  className="flex flex-col space-y-2"
-                                >
-                                  <FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4">
-                                    <FormControl>
-                                      <RadioGroupItem value="cod" />
-                                    </FormControl>
-                                    <FormLabel className="font-normal">
-                                      Cash on Delivery (COD)
-                                    </FormLabel>
-                                  </FormItem>
-                                  <FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4">
-                                    <FormControl>
-                                      <RadioGroupItem value="upi" />
-                                    </FormControl>
-                                    <FormLabel className="font-normal">
-                                      Prepay ₹50 via UPI, Pay Rest on Delivery
-                                    </FormLabel>
-                                  </FormItem>
-                                </RadioGroup>
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+                        <Alert>
+                            <Info className="h-4 w-4" />
+                            <AlertTitle>Payment Policy</AlertTitle>
+                            <AlertDescription>
+                                To confirm your order, a prepayment of ₹50 via UPI is required. The rest of the amount is payable on delivery.
+                            </AlertDescription>
+                        </Alert>
                         
                         <Button type="submit" size="lg" className="w-full">
                             Place Order (Total: ₹{totalPrice})
