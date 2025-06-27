@@ -1,3 +1,4 @@
+
 // src/ai/flows/personalized-product-recommendations.ts
 'use server';
 
@@ -39,7 +40,7 @@ const PersonalizedRecommendationsOutputSchema = z.object({
       shortDescription: z
         .string()
         .describe('A brief description of the product.'),
-      imageUrl: z.string().describe('URL of the product image.'),
+      imageUrl: z.string().describe('URL of the product image. MUST be a placeholder from https://placehold.co, for example: "https://placehold.co/400x400.png".'),
       price: z.number().describe('The price of the product.'),
     })
   ).describe('An array of personalized product recommendations.'),
@@ -67,7 +68,7 @@ const prompt = ai.definePrompt({
   Current Season: {{{currentSeason}}}
 
   Format the output as a JSON array of product recommendations, including productName, shortDescription, imageUrl, and price.
-  Make sure the imageUrl is a valid URL to a publicly accessible image.
+  For the imageUrl, you MUST use a placeholder image from https://placehold.co. For example: "https://placehold.co/400x400.png". Do not use any other domain.
   `,
 });
 
