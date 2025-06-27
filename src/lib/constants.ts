@@ -11,6 +11,7 @@ export const NAV_LINKS = [
   { href: '/shop', label: 'Shop' },
   { href: '/about', label: 'About Us' },
   { href: '/custom-order', label: 'Custom Orders' },
+  { href: '/track-order', label: 'Track Order' },
   { href: '/contact', label: 'Contact' },
 ];
 
@@ -19,3 +20,7 @@ export const LEGAL_LINKS = [
   { href: '/legal/shipping-policy',label: 'Shipping Policy' },
   { href: '/legal/terms-of-use', label: 'Terms of Use' },
 ];
+
+export const DELIVERY_FEE = 50;
+export const FREE_DELIVERY_THRESHOLD = 399;
+export const COD_CHARGE = 30;

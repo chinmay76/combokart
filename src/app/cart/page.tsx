@@ -10,7 +10,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Minus, Plus, Trash2, ShoppingCart } from 'lucide-react';
 
 export default function CartPage() {
-  const { cartItems, removeFromCart, updateQuantity, totalPrice, cartCount } = useCart();
+  const { cartItems, removeFromCart, updateQuantity, totalPrice, deliveryFee, grandTotal, cartCount } = useCart();
 
   return (
     <div className="container mx-auto max-w-7xl px-4 py-8 sm:py-12">
@@ -51,7 +51,7 @@ export default function CartPage() {
                     <Input
                       type="number"
                       value={item.quantity}
-                      onChange={(e) => updateQuantity(item.product.id, parseInt(e.target.value))}
+                      onChange={(e) => updateQuantity(item.product.id, parseInt(e.target.value) || 0)}
                       className="w-16 text-center"
                     />
                     <Button variant="outline" size="icon" onClick={() => updateQuantity(item.product.id, item.quantity + 1)}>
@@ -79,12 +79,12 @@ export default function CartPage() {
                         <span>₹{totalPrice.toFixed(2)}</span>
                     </div>
                      <div className="flex justify-between">
-                        <span>Shipping</span>
-                        <span>Free</span>
+                        <span>Delivery Fee</span>
+                        <span>{deliveryFee > 0 ? `₹${deliveryFee.toFixed(2)}` : 'Free'}</span>
                     </div>
                     <div className="flex justify-between font-bold text-lg border-t pt-4">
                         <span>Total</span>
-                        <span>₹{totalPrice.toFixed(2)}</span>
+                        <span>₹{grandTotal.toFixed(2)}</span>
                     </div>
                 </CardContent>
                 <CardFooter>

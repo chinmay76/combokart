@@ -1,8 +1,10 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import type { Product, CartItem } from '@/lib/types';
+import type { Product, CartItem, PaymentMethod } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD, COD_CHARGE } from '@/lib/constants';
+
 
 interface CartContextType {
   cartItems: CartItem[];
@@ -12,12 +14,18 @@ interface CartContextType {
   clearCart: () => void;
   cartCount: number;
   totalPrice: number;
+  deliveryFee: number;
+  codCharge: number;
+  grandTotal: number;
+  paymentMethod: PaymentMethod;
+  setPaymentMethod: (method: PaymentMethod) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('upi');
   const { toast } = useToast();
 
   useEffect(() => {
@@ -80,10 +88,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearCart = () => {
     setCartItems([]);
+    setPaymentMethod('upi');
   };
 
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
   const totalPrice = cartItems.reduce((total, item) => total + item.product.price * item.quantity, 0);
+
+  const deliveryFee = totalPrice > 0 && totalPrice < FREE_DELIVERY_THRESHOLD ? DELIVERY_FEE : 0;
+  const codCharge = paymentMethod === 'cod' && cartItems.length > 0 ? COD_CHARGE : 0;
+  const grandTotal = totalPrice + deliveryFee + codCharge;
 
   return (
     <CartContext.Provider
@@ -94,7 +107,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateQuantity,
         clearCart,
         cartCount,
-        totalPrice
+        totalPrice,
+        deliveryFee,
+        codCharge,
+        grandTotal,
+        paymentMethod,
+        setPaymentMethod
       }}
     >
       {children}
