@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -9,7 +10,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Sparkles, Lightbulb, LoaderCircle } from 'lucide-react';
+import { generateCustomGiftIdeas, type CustomGiftOutput } from '@/ai/flows/custom-gift-generator';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -34,6 +38,45 @@ export function CustomOrderForm() {
         },
     });
 
+    const [generatedIdeas, setGeneratedIdeas] = useState<CustomGiftOutput | null>(null);
+    const [isGenerating, setIsGenerating] = useState(false);
+
+    async function handleGenerateIdeas() {
+      const { occasion, quantity, budget, details } = form.getValues();
+
+      if (!occasion || !quantity || !budget) {
+          toast({
+              title: "Please fill in the details",
+              description: "Occasion, Quantity, and Budget are needed to generate ideas.",
+              variant: "destructive",
+          });
+          return;
+      }
+
+      setIsGenerating(true);
+      setGeneratedIdeas(null);
+
+      try {
+          const result = await generateCustomGiftIdeas({
+              occasion,
+              quantity,
+              budgetPerKit: budget,
+              details: details || '',
+          });
+          setGeneratedIdeas(result);
+      } catch (error) {
+          console.error("Failed to generate custom gift ideas:", error);
+          toast({
+              title: "Error Generating Ideas",
+              description: "There was a problem contacting our AI assistant. Please try again.",
+              variant: "destructive",
+          });
+      } finally {
+          setIsGenerating(false);
+      }
+    }
+
+
     function onSubmit(values: z.infer<typeof formSchema>) {
         console.log('Custom Order Request:', values);
         toast({
@@ -41,6 +84,7 @@ export function CustomOrderForm() {
             description: 'We have received your custom order request and will contact you on WhatsApp shortly.',
         });
         form.reset();
+        setGeneratedIdeas(null);
     }
 
     return (
@@ -123,7 +167,7 @@ export function CustomOrderForm() {
                         name="details"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Any other details?</FormLabel>
+                                <FormLabel>Any other details? (or use AI ideas below)</FormLabel>
                                 <FormControl>
                                     <Textarea placeholder="Tell us more about what you're looking for..." {...field} />
                                 </FormControl>
@@ -131,6 +175,84 @@ export function CustomOrderForm() {
                             </FormItem>
                         )}
                     />
+
+                    <div className="my-6 p-4 bg-secondary/50 rounded-lg border border-dashed">
+                      <div className="text-center">
+                        <h3 className="font-semibold">Need inspiration?</h3>
+                        <p className="text-sm text-muted-foreground mb-4">Let our AI help you design the perfect, profitable gift kit!</p>
+                        <Button type="button" onClick={handleGenerateIdeas} disabled={isGenerating}>
+                            {isGenerating ? (
+                                <><LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> Generating...</>
+                            ) : (
+                                <><Sparkles className="mr-2 h-4 w-4" /> Generate AI Ideas</>
+                            )}
+                        </Button>
+                      </div>
+
+                      {isGenerating && (
+                          <div className="space-y-4 mt-6">
+                              <p className="text-center text-muted-foreground">Our AI is brainstorming... 🤖</p>
+                              {[...Array(2)].map((_, i) => (
+                                  <Card key={i} className="bg-background/50">
+                                      <CardHeader>
+                                          <Skeleton className="h-6 w-3/4" />
+                                      </CardHeader>
+                                      <CardContent className="space-y-4">
+                                          <Skeleton className="h-4 w-full" />
+                                          <Skeleton className="h-4 w-5/6" />
+                                          <Skeleton className="h-10 w-1/2 mt-4" />
+                                      </CardContent>
+                                      <CardFooter>
+                                          <Skeleton className="h-10 w-full" />
+                                      </CardFooter>
+                                  </Card>
+                              ))}
+                          </div>
+                      )}
+
+                      {generatedIdeas && generatedIdeas.ideas.length > 0 && (
+                          <div className="space-y-6 mt-6">
+                              <h3 className="text-2xl font-semibold text-center font-headline">AI-Generated Ideas</h3>
+                              {generatedIdeas.ideas.map((idea, index) => (
+                                  <Card key={index} className="shadow-md bg-background/50">
+                                      <CardHeader>
+                                          <CardTitle className="flex items-center gap-2 text-xl"><Lightbulb className="text-accent" /> {idea.ideaName}</CardTitle>
+                                      </CardHeader>
+                                      <CardContent className="space-y-4">
+                                          <p className="text-muted-foreground">{idea.description}</p>
+                                          <div>
+                                              <p className="font-semibold">Includes:</p>
+                                              <ul className="list-disc list-inside text-muted-foreground">
+                                                  {idea.items.map((item, i) => <li key={i}>{item}</li>)}
+                                              </ul>
+                                          </div>
+                                          <p className="text-sm bg-background/50 p-3 rounded-md border border-border">
+                                              <span className="font-bold">Profitability Note:</span> {idea.reasoning}
+                                          </p>
+                                          <div className="flex justify-between items-center bg-background p-3 rounded-md border">
+                                              <span className="font-semibold">Suggested Price:</span>
+                                              <span className="text-xl font-bold text-primary">₹{idea.suggestedPrice}</span>
+                                          </div>
+                                      </CardContent>
+                                      <CardFooter>
+                                          <Button
+                                              type="button"
+                                              className="w-full"
+                                              onClick={() => {
+                                                  const ideaDetails = `Chosen AI Idea: ${idea.ideaName}\n\nDescription: ${idea.description}\n\nItems:\n- ${idea.items.join('\n- ')}\n\nSuggested Price: ₹${idea.suggestedPrice}`;
+                                                  form.setValue('details', ideaDetails);
+                                                  toast({ title: "Idea copied to details!", description: "The selected idea has been added to the 'details' field above." });
+                                              }}
+                                          >
+                                              Use This Idea
+                                          </Button>
+                                      </CardFooter>
+                                  </Card>
+                              ))}
+                          </div>
+                      )}
+                    </div>
+
                     <Button type="submit" className="w-full" size="lg">Send Request</Button>
                 </form>
             </Form>
