@@ -226,9 +226,6 @@ export function CustomOrderForm() {
                                                   {idea.items.map((item, i) => <li key={i}>{item}</li>)}
                                               </ul>
                                           </div>
-                                          <p className="text-sm bg-background/50 p-3 rounded-md border border-border">
-                                              <span className="font-bold">Profitability Note:</span> {idea.reasoning}
-                                          </p>
                                           <div className="flex justify-between items-center bg-background p-3 rounded-md border">
                                               <span className="font-semibold">Suggested Price:</span>
                                               <span className="text-xl font-bold text-primary">₹{idea.suggestedPrice}</span>
