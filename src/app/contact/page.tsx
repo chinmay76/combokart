@@ -56,7 +56,7 @@ export default function ContactPage() {
                <MapPin className="w-10 h-10 flex-shrink-0 text-muted-foreground" />
                <div>
                 <p className="font-semibold text-lg">Our Base</p>
-                <p className="text-muted-foreground">Ghatkopar, Mumbai - 400077</p>
+                <p className="text-muted-foreground">Kandivali, Mumbai - 400067</p>
               </div>
             </div>
              <a href={INSTAGRAM_LINK} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 group">

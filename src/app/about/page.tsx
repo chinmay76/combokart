@@ -14,7 +14,7 @@ export default function AboutPage() {
             Our Story
           </h1>
           <p className="mt-4 text-xl text-muted-foreground">
-            From a 1BHK in Ghatkopar, with love.
+            From a 1BHK in Kandivali, with love.
           </p>
         </div>
 
@@ -22,7 +22,7 @@ export default function AboutPage() {
           <div className="order-2 md:order-1">
             <h2 className="text-3xl font-bold font-headline">It all started with 50 Rakhi kits...</h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              ComboKart was born out of a simple idea in a small 1BHK in Ghatkopar, Mumbai. It was the festive season of Rakhi, and our founder, Priya, wanted to create something special that captured the essence of the festival without the hassle of running to multiple shops.
+              ComboKart was born out of a simple idea in a small 1BHK in Kandivali, Mumbai. It was the festive season of Rakhi, and our founder, Priya, wanted to create something special that captured the essence of the festival without the hassle of running to multiple shops.
             </p>
             <p className="mt-4 text-lg text-muted-foreground">
               She started with just 50 handmade Rakhi kits, pouring her heart into every single one. The response from friends and family was overwhelming! That's when we knew we were onto something special.
