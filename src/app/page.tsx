@@ -9,6 +9,7 @@ import PersonalizedRecommendations from '@/components/ai/PersonalizedRecommendat
 import { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { WHATSAPP_LINK } from '@/lib/constants';
+import { ScrollAnimator } from '@/components/animations/ScrollAnimator';
 
 const benefits = [
   { icon: Truck, title: 'Fast Delivery', description: 'Get your festive kits delivered in 2-4 days across Mumbai.' },
@@ -27,7 +28,7 @@ export default function Home() {
   const featuredProducts = getProducts().slice(0, 4);
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col overflow-x-hidden">
       <section className="w-full bg-primary/20 py-20 md:py-32">
         <div className="container mx-auto px-4 text-center">
           <h1 className="text-4xl font-bold tracking-tight text-gray-800 sm:text-5xl md:text-6xl font-headline">
@@ -44,97 +45,115 @@ export default function Home() {
 
       <section className="w-full bg-background py-16 md:py-24">
         <div className="container mx-auto px-4">
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {benefits.map((benefit) => (
-              <div key={benefit.title} className="flex flex-col items-center text-center">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                  <benefit.icon className="h-6 w-6" />
+          <ScrollAnimator>
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+              {benefits.map((benefit) => (
+                <div key={benefit.title} className="flex flex-col items-center text-center">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                    <benefit.icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-lg font-semibold">{benefit.title}</h3>
+                  <p className="mt-1 text-muted-foreground">{benefit.description}</p>
                 </div>
-                <h3 className="text-lg font-semibold">{benefit.title}</h3>
-                <p className="mt-1 text-muted-foreground">{benefit.description}</p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </ScrollAnimator>
         </div>
       </section>
 
       <section className="w-full bg-secondary/50 py-16 md:py-24">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12 font-headline">Featured Kits</h2>
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-          <div className="text-center mt-12">
-            <Button asChild variant="outline">
-              <Link href="/shop">View All Kits</Link>
-            </Button>
-          </div>
+          <ScrollAnimator>
+            <h2 className="text-3xl font-bold text-center mb-12 font-headline">Featured Kits</h2>
+          </ScrollAnimator>
+          <ScrollAnimator>
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+              {featuredProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </ScrollAnimator>
+          <ScrollAnimator>
+            <div className="text-center mt-12">
+              <Button asChild variant="outline">
+                <Link href="/shop">View All Kits</Link>
+              </Button>
+            </div>
+          </ScrollAnimator>
         </div>
       </section>
 
       <section className="w-full bg-background py-16 md:py-24">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12 font-headline">Just For You 🎁</h2>
-          <Suspense fallback={
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {[...Array(3)].map((_, i) => (
-                <Card key={i}>
-                  <CardHeader>
-                    <Skeleton className="h-64 w-full" />
-                  </CardHeader>
-                  <CardContent className="p-4">
-                    <Skeleton className="h-6 w-3/4 mb-4" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-1/2 mt-2" />
-                  </CardContent>
-                  <CardFooter className="p-4 pt-0">
-                     <Skeleton className="h-10 w-full" />
-                  </CardFooter>
-                </Card>
-              ))}
-            </div>
-          }>
-            <PersonalizedRecommendations />
-          </Suspense>
+          <ScrollAnimator>
+            <h2 className="text-3xl font-bold text-center mb-12 font-headline">Just For You 🎁</h2>
+          </ScrollAnimator>
+          <ScrollAnimator>
+            <Suspense fallback={
+              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                {[...Array(3)].map((_, i) => (
+                  <Card key={i}>
+                    <CardHeader>
+                      <Skeleton className="h-64 w-full" />
+                    </CardHeader>
+                    <CardContent className="p-4">
+                      <Skeleton className="h-6 w-3/4 mb-4" />
+                      <Skeleton className="h-4 w-full" />
+                      <Skeleton className="h-4 w-1/2 mt-2" />
+                    </CardContent>
+                    <CardFooter className="p-4 pt-0">
+                       <Skeleton className="h-10 w-full" />
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+            }>
+              <PersonalizedRecommendations />
+            </Suspense>
+          </ScrollAnimator>
         </div>
       </section>
 
       <section className="w-full bg-primary/20 py-16 md:py-24">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12 font-headline">What Our Customers Say</h2>
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {testimonials.map((testimonial) => (
-              <Card key={testimonial.name} className="flex flex-col bg-card rounded-xl shadow-md">
-                <CardHeader className="flex-grow p-6">
-                  <div className="flex items-center mb-2">
-                    {Array.from({ length: testimonial.stars }).map((_, i) => (
-                      <Star key={i} className="h-5 w-5 fill-accent text-accent" />
-                    ))}
-                  </div>
-                  <p className="text-muted-foreground italic">&quot;{testimonial.quote}&quot;</p>
-                </CardHeader>
-                <CardFooter className="p-6 pt-0">
-                  <p className="font-semibold">{testimonial.name}</p>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
+          <ScrollAnimator>
+            <h2 className="text-3xl font-bold text-center mb-12 font-headline">What Our Customers Say</h2>
+          </ScrollAnimator>
+          <ScrollAnimator>
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+              {testimonials.map((testimonial) => (
+                <Card key={testimonial.name} className="flex flex-col bg-card rounded-xl shadow-md">
+                  <CardHeader className="flex-grow p-6">
+                    <div className="flex items-center mb-2">
+                      {Array.from({ length: testimonial.stars }).map((_, i) => (
+                        <Star key={i} className="h-5 w-5 fill-accent text-accent" />
+                      ))}
+                    </div>
+                    <p className="text-muted-foreground italic">&quot;{testimonial.quote}&quot;</p>
+                  </CardHeader>
+                  <CardFooter className="p-6 pt-0">
+                    <p className="font-semibold">{testimonial.name}</p>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+          </ScrollAnimator>
         </div>
       </section>
 
       <section className="w-full bg-background py-16 md:py-24">
-        <div className="container mx-auto px-4 text-center">
-            <Image src="https://placehold.co/100x100.png" alt="WhatsApp Icon" width={80} height={80} className="mx-auto mb-4 rounded-full" data-ai-hint="whatsapp logo" />
-          <h2 className="text-3xl font-bold mb-2 font-headline">Need Custom Kits or Bulk Orders?</h2>
-          <p className="text-lg text-muted-foreground mb-6">Chat with us directly on WhatsApp for a quick response!</p>
-          <Button asChild size="lg">
-            <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer">
-              Chat on WhatsApp
-            </a>
-          </Button>
-        </div>
+        <ScrollAnimator>
+          <div className="container mx-auto px-4 text-center">
+              <Image src="https://placehold.co/100x100.png" alt="WhatsApp Icon" width={80} height={80} className="mx-auto mb-4 rounded-full" data-ai-hint="whatsapp logo" />
+            <h2 className="text-3xl font-bold mb-2 font-headline">Need Custom Kits or Bulk Orders?</h2>
+            <p className="text-lg text-muted-foreground mb-6">Chat with us directly on WhatsApp for a quick response!</p>
+            <Button asChild size="lg">
+              <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer">
+                Chat on WhatsApp
+              </a>
+            </Button>
+          </div>
+        </ScrollAnimator>
       </section>
     </div>
   );
