@@ -89,11 +89,19 @@ export default {
             height: '0',
           },
         },
+        'logo-spin': {
+          '0%': { transform: 'rotate(0deg)' },
+          '25%': { transform: 'rotate(360deg)' },
+          '45%': { transform: 'rotate(720deg)' },
+          '60%': { transform: 'rotate(1080deg)' },
+          '100%': { transform: 'rotate(1080deg)' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'spin-slow': 'spin 5s linear infinite',
+        'logo-spin': 'logo-spin 8s ease-in-out infinite',
       },
     },
   },
