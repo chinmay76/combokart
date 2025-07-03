@@ -39,8 +39,8 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2" aria-label={`${SITE_NAME} homepage`}>
-          <Package className="h-8 w-8 text-primary" />
+        <Link href="/" className="flex items-center gap-2 group" aria-label={`${SITE_NAME} homepage`}>
+          <Package className="h-8 w-8 text-primary transition-transform group-hover:animate-spin-slow" />
           <span className="text-2xl font-bold font-headline">{SITE_NAME}</span>
         </Link>
         <nav className="hidden items-center gap-2 md:flex">
