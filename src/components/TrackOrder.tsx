@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,17 +9,50 @@ import type { TrackingResult } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { generateWhatsAppDeliveryMessage } from '@/utils/whatsapp';
 import { getTrackingInfoAction } from '@/app/track-order/actions';
+import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
 
 type TrackOrderProps = {
     initialOrderId?: string;
     initialTrackingResult?: TrackingResult | null;
 }
 
+const containerStyle = {
+  width: '100%',
+  height: '250px'
+};
+
+// A simple map of cities to coordinates for the demo
+const cityCoordinates: {[key: string]: {lat: number, lng: number}} = {
+    'mumbai': { lat: 19.0760, lng: 72.8777 },
+    'delhi': { lat: 28.7041, lng: 77.1025 },
+    'bangalore': { lat: 12.9716, lng: 77.5946 },
+    'kolkata': { lat: 22.5726, lng: 88.3639 },
+    'chennai': { lat: 13.0827, lng: 80.2707 },
+};
+
 export function TrackOrder({ initialOrderId = '', initialTrackingResult = null }: TrackOrderProps) {
     const [orderId, setOrderId] = useState(initialOrderId);
     const [isLoading, setIsLoading] = useState(false);
     const [trackingResult, setTrackingResult] = useState<TrackingResult | null>(initialTrackingResult);
     const [error, setError] = useState<string | null>(null);
+    const [mapCenter, setMapCenter] = useState<{lat: number, lng: number} | null>(null);
+
+    const { isLoaded } = useJsApiLoader({
+        id: 'google-map-script',
+        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
+    });
+
+    useEffect(() => {
+        if (trackingResult?.success && trackingResult.currentLocation) {
+            const locationStr = trackingResult.currentLocation.toLowerCase();
+            const foundCity = Object.keys(cityCoordinates).find(city => locationStr.includes(city));
+            if (foundCity) {
+                setMapCenter(cityCoordinates[foundCity]);
+            } else {
+                setMapCenter(null);
+            }
+        }
+    }, [trackingResult]);
 
     const handleTrackOrder = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -91,7 +124,7 @@ export function TrackOrder({ initialOrderId = '', initialTrackingResult = null }
                                 <Info className="h-4 w-4" />
                                 <AlertTitle>Dummy Data</AlertTitle>
                                 <AlertDescription>
-                                    This is sample tracking data. To see live data, please configure your Shiprocket API key.
+                                    This is sample tracking data. For live data, configure your Shiprocket API key. To display a map, add a NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to your environment.
                                 </AlertDescription>
                             </Alert>
                         )}
@@ -100,6 +133,25 @@ export function TrackOrder({ initialOrderId = '', initialTrackingResult = null }
                             <p><strong>Estimated Delivery:</strong> {trackingResult.estimatedDelivery}</p>
                             <p><strong>Current Location:</strong> {trackingResult.currentLocation}</p>
                         </div>
+                        
+                        {isLoaded && mapCenter ? (
+                            <div>
+                                <h3 className="font-semibold mb-2">Location Map</h3>
+                                <div className="h-64 w-full rounded-lg overflow-hidden border">
+                                    <GoogleMap
+                                        mapContainerStyle={containerStyle}
+                                        center={mapCenter}
+                                        zoom={10}
+                                        options={{ gestureHandling: 'none', zoomControl: false, streetViewControl: false, mapTypeControl: false, fullscreenControl: false }}
+                                    >
+                                        <Marker position={mapCenter} />
+                                    </GoogleMap>
+                                </div>
+                            </div>
+                        ) : (
+                           process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY && !isLoaded && <p className="text-sm text-muted-foreground">Loading map...</p>
+                        )}
+
                         <div>
                             <h3 className="font-semibold mb-2">Tracking History</h3>
                             <div className="relative border-l-2 border-primary/50 pl-6 space-y-6">
