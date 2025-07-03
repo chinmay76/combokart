@@ -40,9 +40,11 @@ export function TrackOrder({ initialOrderId = '', initialTrackingResult = null }
     const [error, setError] = useState<string | null>(null);
     const [mapCenter, setMapCenter] = useState<{lat: number, lng: number} | null>(null);
 
+    const hasApiKey = !!process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+
     const { isLoaded } = useJsApiLoader({
         id: 'google-map-script',
-        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
+        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '',
     });
 
     useEffect(() => {
@@ -142,23 +144,25 @@ export function TrackOrder({ initialOrderId = '', initialTrackingResult = null }
                             <p><strong>Current Location:</strong> {trackingResult.currentLocation}</p>
                         </div>
                         
-                        {isLoaded && mapCenter ? (
-                            <div>
-                                <h3 className="font-semibold mb-2">Location Map</h3>
-                                <div className="h-64 w-full rounded-lg overflow-hidden border">
-                                    <GoogleMap
-                                        mapContainerStyle={containerStyle}
-                                        center={mapCenter}
-                                        zoom={10}
-                                        options={{ gestureHandling: 'none', zoomControl: false, streetViewControl: false, mapTypeControl: false, fullscreenControl: false }}
-                                    >
-                                        <Marker position={mapCenter} />
-                                    </GoogleMap>
+                        {hasApiKey ? (
+                            isLoaded && mapCenter ? (
+                                <div>
+                                    <h3 className="font-semibold mb-2">Location Map</h3>
+                                    <div className="h-64 w-full rounded-lg overflow-hidden border">
+                                        <GoogleMap
+                                            mapContainerStyle={containerStyle}
+                                            center={mapCenter}
+                                            zoom={10}
+                                            options={{ gestureHandling: 'none', zoomControl: false, streetViewControl: false, mapTypeControl: false, fullscreenControl: false }}
+                                        >
+                                            <Marker position={mapCenter} />
+                                        </GoogleMap>
+                                    </div>
                                 </div>
-                            </div>
-                        ) : (
-                           process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY && !isLoaded && <p className="text-sm text-muted-foreground">Loading map...</p>
-                        )}
+                            ) : (
+                               <p className="text-sm text-muted-foreground">Loading map...</p>
+                            )
+                        ) : null }
 
                         <div>
                             <h3 className="font-semibold mb-2">Tracking History</h3>
