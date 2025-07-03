@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShoppingCart, Menu, X } from 'lucide-react';
+import { ShoppingCart, Menu, X, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { useCart } from '@/context/CartProvider';
@@ -39,8 +39,9 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="text-xl font-bold font-headline">{SITE_NAME}</span>
+        <Link href="/" className="flex items-center gap-2" aria-label={`${SITE_NAME} homepage`}>
+          <Package className="h-8 w-8 text-primary" />
+          <span className="text-2xl font-bold font-headline">{SITE_NAME}</span>
         </Link>
         <nav className="hidden items-center gap-2 md:flex">
           {navItems}
@@ -65,10 +66,15 @@ export function Header() {
                   <span className="sr-only">Open menu</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-full max-w-xs bg-background">
+              <SheetContent side="right" className="w-full max-w-xs bg-background p-0">
                 <div className="flex h-full flex-col">
                   <div className="flex items-center justify-between border-b p-4">
-                     <h2 className="text-lg font-semibold">{SITE_NAME}</h2>
+                     <SheetClose asChild>
+                       <Link href="/" className="flex items-center gap-2">
+                         <Package className="h-7 w-7 text-primary" />
+                         <span className="text-xl font-bold">{SITE_NAME}</span>
+                       </Link>
+                     </SheetClose>
                       <SheetClose asChild>
                          <Button variant="ghost" size="icon">
                            <X/>
