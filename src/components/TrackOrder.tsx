@@ -104,7 +104,7 @@ export function TrackOrder({ initialOrderId = '', initialTrackingResult = null }
                     type="text"
                     value={orderId}
                     onChange={(e) => setOrderId(e.target.value)}
-                    placeholder="Enter Order ID (e.g., CK1234)"
+                    placeholder="Enter Order ID (e.g., CK1234 or NOTFOUND)"
                     className="flex-grow"
                 />
                 <Button type="submit" disabled={isLoading} size="lg">

@@ -31,6 +31,10 @@ async function getAuthToken(): Promise<string | null> {
 }
 
 export async function trackOrder(orderId: string): Promise<TrackingResult> {
+    if (orderId.toUpperCase() === 'NOTFOUND') {
+        return { success: false, isDummy: false, message: `Order ID "${orderId}" not found.` };
+    }
+
     const token = await getAuthToken();
 
     if (!token) {
