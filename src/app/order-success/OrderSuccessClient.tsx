@@ -41,6 +41,9 @@ export default function OrderSuccessClient() {
             </div>
             <p className="mt-4 text-sm text-muted-foreground">After payment, please send a screenshot to our WhatsApp number.</p>
           </div>
+           <p className="text-sm text-muted-foreground text-center pt-2">
+            Once confirmed, you can cancel your order within 2 hours. Please contact us on WhatsApp for any changes.
+          </p>
         </CardContent>
       </>
     );
@@ -52,6 +55,11 @@ export default function OrderSuccessClient() {
             <CardContent className="space-y-6 mt-6">
                  <p>Your Cash on Delivery order <span className="font-bold">#{orderId}</span> is confirmed and will be shipped soon. Please keep <span className="font-bold">₹{total}</span> ready.</p>
                  <p>We'll notify you on WhatsApp once it's out for delivery. Thank you for shopping with ComboKart! 🎁</p>
+                 <div className="border-t pt-4 mt-4">
+                    <p className="text-sm text-muted-foreground">
+                        Need to make changes? Orders can be cancelled within 2 hours of placing them. Please contact us on WhatsApp to request a cancellation.
+                    </p>
+                </div>
             </CardContent>
         </>
     )
