@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -47,8 +46,8 @@ export function Header() {
       <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2" aria-label={`${SITE_NAME} homepage`}>
           <Package className="h-8 w-8 animate-logo-spin text-primary" />
-          <span className="text-2xl font-bold font-headline">
-            <span className="text-foreground">Combo</span><span className="text-primary">Kart</span>
+          <span className="text-2xl font-bold font-headline text-foreground">
+            Combo<span className="text-primary">Kart</span>
           </span>
         </Link>
         <nav className="hidden items-center gap-2 md:flex">
@@ -80,8 +79,8 @@ export function Header() {
                      <SheetClose asChild>
                        <Link href="/" className="flex items-center gap-2">
                          <Package className="h-7 w-7 text-primary" />
-                         <span className="text-xl font-bold">
-                            <span className="text-foreground">Combo</span><span className="text-primary">Kart</span>
+                         <span className="text-xl font-bold text-foreground">
+                           Combo<span className="text-primary">Kart</span>
                          </span>
                        </Link>
                      </SheetClose>

@@ -25,8 +25,8 @@ export function Footer() {
             <div className="container mx-auto max-w-7xl px-4 py-8 sm:py-12">
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
                     <div>
-                        <h2 className="text-2xl font-bold font-headline">
-                            <span className="text-foreground">Combo</span><span className="text-primary">Kart</span>
+                        <h2 className="text-2xl font-bold font-headline text-foreground">
+                            Combo<span className="text-primary">Kart</span>
                         </h2>
                         <p className="mt-2 text-muted-foreground">Festive Combos. Delivered with Love.</p>
                         <div className="mt-4">
