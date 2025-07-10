@@ -36,7 +36,7 @@ const products: Product[] = [
     images: ['https://placehold.co/600x600.png', 'https://placehold.co/600x600.png', 'https://placehold.co/600x600.png'],
     category: 'Diwali',
     deliveryTime: '3-4 days in Mumbai',
-    aiHint: 'diwali gift'
+    aiHint: 'diwali gifts'
   },
   {
     id: '4',
@@ -84,7 +84,7 @@ const products: Product[] = [
     images: ['https://placehold.co/600x600.png', 'https://placehold.co/600x600.png', 'https://placehold.co/600x600.png'],
     category: 'Rakhi',
     deliveryTime: '2-3 days in Mumbai',
-    aiHint: 'luxury gift'
+    aiHint: 'luxury gift box'
   },
   {
     id: '8',
@@ -108,7 +108,7 @@ const products: Product[] = [
     images: ['https://placehold.co/600x600.png'],
     category: 'Gifting',
     deliveryTime: '2-3 days in Mumbai',
-    aiHint: 'holi festival gifts'
+    aiHint: 'holi festival'
   },
   {
     id: '10',
