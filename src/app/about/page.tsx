@@ -33,7 +33,7 @@ export default function AboutPage() {
           </div>
           <div className="order-1 md:order-2">
             <Image
-              src="https://placehold.co/600x400.png"
+              src="https://images.unsplash.com/photo-1594950343354-99a44a7f05f4?q=80&w=600"
               alt="Founder packing a kit"
               width={600}
               height={400}
@@ -46,9 +46,9 @@ export default function AboutPage() {
         <div className="mt-24">
             <h2 className="text-3xl font-bold font-headline text-center">Behind The Scenes</h2>
             <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                <Image src="https://placehold.co/600x400.png" alt="Packing materials" width={600} height={400} className="rounded-xl shadow-lg" data-ai-hint="gift wrapping supplies" />
-                <Image src="https://placehold.co/600x400.png" alt="Finished kits ready for delivery" width={600} height={400} className="rounded-xl shadow-lg" data-ai-hint="stacked gift boxes" />
-                <Image src="https://placehold.co/600x400.png" alt="A happy customer's photo" width={600} height={400} className="rounded-xl shadow-lg" data-ai-hint="happy customer receiving" />
+                <Image src="https://images.unsplash.com/photo-1558655146-24b94634267e?q=80&w=600" alt="Packing materials" width={600} height={400} className="rounded-xl shadow-lg" data-ai-hint="gift wrapping supplies" />
+                <Image src="https://images.unsplash.com/photo-1571285038392-8097946d4999?q=80&w=600" alt="Finished kits ready for delivery" width={600} height={400} className="rounded-xl shadow-lg" data-ai-hint="stacked gift boxes" />
+                <Image src="https://images.unsplash.com/photo-1556742514-f37b6c374668?q=80&w=600" alt="A happy customer's photo" width={600} height={400} className="rounded-xl shadow-lg" data-ai-hint="happy customer receiving" />
             </div>
         </div>
       </div>

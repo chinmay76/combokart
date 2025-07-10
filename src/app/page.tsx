@@ -128,7 +128,7 @@ export default function Home() {
       <section className="w-full bg-background py-16 md:py-24">
         <ScrollAnimator>
           <div className="container mx-auto px-4 text-center">
-              <Image src="https://placehold.co/100x100.png" alt="WhatsApp Icon" width={80} height={80} className="mx-auto mb-4 rounded-full" data-ai-hint="whatsapp logo" />
+              <Image src="https://images.unsplash.com/photo-1614681376228-332247657933?q=80&w=100" alt="WhatsApp Icon" width={80} height={80} className="mx-auto mb-4 rounded-full" data-ai-hint="whatsapp logo" />
             <h2 className="text-3xl font-bold mb-2 font-headline">Need Custom Kits or Bulk Orders?</h2>
             <p className="text-lg text-muted-foreground mb-6">Chat with us directly on WhatsApp for a quick response!</p>
             <Button asChild size="lg">

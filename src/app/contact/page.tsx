@@ -69,7 +69,7 @@ export default function ContactPage() {
           </CardContent>
         </Card>
         <div className="relative h-96 w-full md:h-full">
-            <Image src="https://placehold.co/600x800.png" alt="Map of Mumbai" layout="fill" objectFit="cover" className="rounded-xl" data-ai-hint="mumbai map" />
+            <Image src="https://images.unsplash.com/photo-1599863819864-d4a8e5285747?q=80&w=600" alt="Map of Mumbai" layout="fill" objectFit="cover" className="rounded-xl" data-ai-hint="mumbai map" />
              <div className="absolute inset-0 bg-black/30 rounded-xl flex items-center justify-center">
                  <p className="text-white text-2xl font-bold text-center p-4 bg-black/50 rounded-lg">Delivering across Mumbai</p>
             </div>

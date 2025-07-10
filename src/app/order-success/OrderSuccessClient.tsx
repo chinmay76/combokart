@@ -32,7 +32,7 @@ export default function OrderSuccessClient() {
             <p className="mt-2 text-muted-foreground">Please scan the QR code below to prepay ₹50 and confirm your order.</p>
             <div className="mt-4 flex justify-center">
               <Image 
-                src="https://placehold.co/200x200.png"
+                src="https://images.unsplash.com/photo-1612145739343-c4e8a4a5e3e3?q=80&w=200"
                 alt="UPI QR Code"
                 width={200}
                 height={200}
