@@ -8,6 +8,9 @@ import { getProducts } from '@/lib/products';
 import { ProductCard } from '@/components/ProductCard';
 import { WHATSAPP_LINK } from '@/lib/constants';
 import { ScrollAnimator } from '@/components/animations/ScrollAnimator';
+import PersonalizedRecommendations from '@/components/ai/PersonalizedRecommendations';
+import { Suspense } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const benefits = [
   { icon: Truck, title: 'Fast Delivery', description: 'Get your festive kits delivered in 2-4 days across Mumbai.' },
@@ -21,6 +24,27 @@ const testimonials = [
   { name: 'Rohan M.', quote: 'Ordered Diwali hampers for my office staff. The quality and packaging were top-notch. Everyone was so happy. Great job, ComboKart!', stars: 5 },
   { name: 'Anjali K.', quote: 'I needed a last-minute return gift set for my daughter\'s birthday. They created a custom set for me within my budget. So helpful!', stars: 5 },
 ];
+
+function RecommendationsSkeleton() {
+  return (
+    <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      {[...Array(3)].map((_, i) => (
+        <Card key={i} className="flex flex-col">
+          <Skeleton className="h-64 w-full" />
+          <CardContent className="flex-grow p-4 space-y-2">
+            <Skeleton className="h-5 w-3/4" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-5/6" />
+            <Skeleton className="h-8 w-1/2 mt-2" />
+          </CardContent>
+          <CardFooter className="p-4 pt-0">
+            <Skeleton className="h-10 w-full" />
+          </CardFooter>
+        </Card>
+      ))}
+    </div>
+  )
+}
 
 export default function Home() {
   const featuredProducts = getProducts().slice(0, 4);
@@ -97,8 +121,21 @@ export default function Home() {
           </ScrollAnimator>
         </div>
       </section>
+      
+      <section className="w-full bg-secondary/50 py-16 md:py-24">
+        <div className="container mx-auto px-4">
+           <ScrollAnimator>
+            <h2 className="text-3xl font-bold text-center mb-12 font-headline">Picked Just For You</h2>
+          </ScrollAnimator>
+           <ScrollAnimator>
+            <Suspense fallback={<RecommendationsSkeleton />}>
+              <PersonalizedRecommendations />
+            </Suspense>
+          </ScrollAnimator>
+        </div>
+      </section>
 
-      <section className="w-full bg-primary/20 py-16 md:py-24">
+      <section className="w-full bg-background py-16 md:py-24">
         <div className="container mx-auto px-4">
           <ScrollAnimator>
             <h2 className="text-3xl font-bold text-center mb-12 font-headline">What Our Customers Say</h2>
