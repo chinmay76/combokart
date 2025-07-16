@@ -104,38 +104,33 @@ export default function Home() {
           </ScrollAnimator>
         </div>
       </section>
-
-      <section className="w-full bg-background py-16 md:py-24">
-        <div className="container mx-auto px-4 text-center">
-          <ScrollAnimator>
-            <h2 className="text-3xl font-bold font-headline mb-4">Just For You 🎁</h2>
-            <p className="text-lg text-muted-foreground md:text-xl max-w-2xl mx-auto">
-              Can't find the perfect kit? Let's create something unique together!
-            </p>
-            <p className="mt-4 text-muted-foreground max-w-3xl mx-auto">
-              Tell us your occasion, budget, and ideas, and our AI assistant can help you design a custom combo kit that's perfect for your needs. Ideal for corporate gifts, birthdays, or any special event.
-            </p>
-            <Button asChild size="lg" className="mt-8">
-              <Link href="/custom-order">Create a Custom Gift</Link>
-            </Button>
-          </ScrollAnimator>
-        </div>
-      </section>
       
-      <section className="w-full bg-secondary/50 py-16 md:py-24">
+      <section className="w-full bg-background py-16 md:py-24">
         <div className="container mx-auto px-4">
            <ScrollAnimator>
-            <h2 className="text-3xl font-bold text-center mb-12 font-headline">Picked Just For You</h2>
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold font-headline">Just For You 🎁</h2>
+              <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
+                Here are a few AI-powered recommendations based on popular items. Don't see the perfect fit? We can create a completely custom combo just for you!
+              </p>
+            </div>
           </ScrollAnimator>
            <ScrollAnimator>
             <Suspense fallback={<RecommendationsSkeleton />}>
               <PersonalizedRecommendations />
             </Suspense>
           </ScrollAnimator>
+          <ScrollAnimator>
+            <div className="text-center mt-12">
+              <Button asChild size="lg">
+                <Link href="/custom-order">Create a Custom Gift</Link>
+              </Button>
+            </div>
+          </ScrollAnimator>
         </div>
       </section>
 
-      <section className="w-full bg-background py-16 md:py-24">
+      <section className="w-full bg-secondary/50 py-16 md:py-24">
         <div className="container mx-auto px-4">
           <ScrollAnimator>
             <h2 className="text-3xl font-bold text-center mb-12 font-headline">What Our Customers Say</h2>
