@@ -1,8 +1,15 @@
 // This is a server-side module. Do not import it on the client.
-import type { ShiprocketTrackingData, TrackingResult, ShiprocketActivity } from '@/lib/types';
+import type { ShiprocketTrackingData, TrackingResult } from '@/lib/types';
 import axios from 'axios';
+import { addDays, format } from 'date-fns';
 
-const SHIPROCKET_API_URL = 'https://apiv2.shiprocket.in/v1/external/courier/track';
+const SHIPROCKET_API_URL = 'https://apiv2.shiprocket.in/v1/external';
+
+// In-memory cache for the auth token
+let tokenCache = {
+    token: null as string | null,
+    expiresAt: 0,
+};
 
 const DUMMY_TRACKING_DATA: TrackingResult = {
     success: true,
@@ -19,33 +26,117 @@ const DUMMY_TRACKING_DATA: TrackingResult = {
     ]
 };
 
-async function getAuthToken(): Promise<string | null> {
-    const apiKey = process.env.SHIPROCKET_API_KEY;
-    if (!apiKey) return null;
-    
-    // In a real scenario, you'd exchange the API key for a token.
-    // For Shiprocket v1/v2, the API key is used in a bearer token directly for some endpoints.
-    // We'll assume direct use of a pre-generated token for simplicity.
-    // The user's prompt implies the API key is the bearer token itself.
-    return apiKey;
+/**
+ * Gets a valid Shiprocket authentication token, fetching a new one if necessary.
+ * Caches the token in memory to avoid redundant logins.
+ */
+export async function getShiprocketToken(): Promise<string> {
+    const now = Date.now();
+    if (tokenCache.token && now < tokenCache.expiresAt) {
+        return tokenCache.token;
+    }
+
+    const email = process.env.SHIPROCKET_EMAIL;
+    const password = process.env.SHIPROCKET_PASSWORD;
+
+    if (!email || !password || email === 'your_email@example.com') {
+        throw new Error('Shiprocket email or password not configured in .env');
+    }
+
+    try {
+        const response = await axios.post(`${SHIPROCKET_API_URL}/auth/login`, {
+            email: email,
+            password: password,
+        });
+        
+        const token = response.data.token;
+        tokenCache = {
+            token: token,
+            expiresAt: Date.now() + 24 * 60 * 60 * 1000, // Cache for 24 hours
+        };
+        
+        return token;
+    } catch (error) {
+        console.error('Shiprocket login failed:', error);
+        throw new Error('Could not authenticate with Shiprocket.');
+    }
 }
 
+
+/**
+ * Creates a new shipment order in Shiprocket.
+ * @param orderDetails The details of the order to create.
+ */
+export async function createShipment(orderDetails: any) {
+    const token = await getShiprocketToken();
+    
+    const shipmentPayload = {
+        order_id: orderDetails.order_id,
+        order_date: format(new Date(), 'yyyy-MM-dd HH:mm'),
+        pickup_location: "Primary", // Assuming a "Primary" pickup location is configured in Shiprocket
+        billing_customer_name: orderDetails.name,
+        billing_last_name: "",
+        billing_address: orderDetails.address,
+        billing_city: orderDetails.city,
+        billing_pincode: orderDetails.pincode,
+        billing_state: orderDetails.state,
+        billing_country: "India",
+        billing_email: orderDetails.email,
+        billing_phone: orderDetails.phone,
+        shipping_is_billing: true,
+        order_items: [
+            {
+                name: orderDetails.product_name,
+                sku: orderDetails.sku,
+                units: orderDetails.quantity,
+                selling_price: orderDetails.price,
+                hsn: "",
+            }
+        ],
+        payment_method: "Prepaid", // or "COD"
+        shipping_charges: 0,
+        giftwrap_charges: 0,
+        transaction_charges: 0,
+        total_discount: 0,
+        sub_total: orderDetails.price * orderDetails.quantity,
+        length: 10,
+        breadth: 10,
+        height: 5,
+        weight: orderDetails.weight, // in kgs
+    };
+
+    try {
+        const response = await axios.post(`${SHIPROCKET_API_URL}/orders/create/add`, shipmentPayload, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        return response.data;
+    } catch (error: any) {
+        console.error('Shiprocket create shipment error:', error.response?.data || error.message);
+        throw new Error(error.response?.data?.message || 'Failed to create shipment in Shiprocket.');
+    }
+}
+
+/**
+ * Tracks an order using the legacy API key method.
+ * @param orderId The ID of the order to track.
+ */
 export async function trackOrder(orderId: string): Promise<TrackingResult> {
     if (orderId.toUpperCase() === 'NOTFOUND') {
         return { success: false, isDummy: false, message: `Order ID "${orderId}" not found.` };
     }
-
-    const token = await getAuthToken();
-
-    if (!token) {
+    
+    const legacyToken = process.env.SHIPROCKET_API_KEY;
+    if (!legacyToken || legacyToken === 'your_api_key_for_legacy_tracking') {
         console.log('SHIPROCKET_API_KEY not found. Returning dummy data.');
         return { ...DUMMY_TRACKING_DATA, orderId };
     }
 
     try {
-        const response = await axios.get<ShiprocketTrackingData>(`${SHIPROCKET_API_URL}?order_id=${orderId}`, {
+        const response = await axios.get(`${SHIPROCKET_API_URL}/courier/track?order_id=${orderId}`, {
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${legacyToken}`
             }
         });
 
