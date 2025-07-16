@@ -41,7 +41,7 @@ const PersonalizedRecommendationsOutputSchema = z.object({
         .string()
         .describe('A brief description of the product.'),
       imageUrl: z.string().describe('URL of the product image. MUST be a placeholder from https://placehold.co, for example: "https://placehold.co/400x400.png".'),
-      price: z.number().describe('The price of the product.'),
+      price: z.number().describe('The price of the product in INR.'),
     })
   ).describe('An array of personalized product recommendations.'),
 });
@@ -60,15 +60,19 @@ const prompt = ai.definePrompt({
   name: 'personalizedProductRecommendationsPrompt',
   input: {schema: PersonalizedRecommendationsInputSchema},
   output: {schema: PersonalizedRecommendationsOutputSchema},
-  prompt: `You are an expert eCommerce product recommendation engine specializing in seasonal festive combo kits.
+  prompt: `You are an expert eCommerce product recommendation engine specializing in seasonal festive combo kits for an Indian market.
 
   Based on the customer's browsing history and the current season, provide {{numberOfRecommendations}} personalized product recommendations.
 
-  Browsing History: {{{browsingHistory}}}
-  Current Season: {{{currentSeason}}}
+  **Instructions:**
+  - Generate products relevant to the user's history and the season.
+  - **Crucially, ensure the 'price' for each recommended product is realistic for this type of business and falls between ₹300 and ₹1300.**
+  - For the imageUrl, you MUST use a placeholder image from https://placehold.co. For example: "https://placehold.co/400x400.png". Do not use any other domain.
+  - Format the output strictly as a JSON object adhering to the schema.
 
-  Format the output as a JSON array of product recommendations, including productName, shortDescription, imageUrl, and price.
-  For the imageUrl, you MUST use a placeholder image from https://placehold.co. For example: "https://placehold.co/400x400.png". Do not use any other domain.
+  **Context:**
+  - Browsing History: {{{browsingHistory}}}
+  - Current Season: {{{currentSeason}}}
   `,
 });
 
