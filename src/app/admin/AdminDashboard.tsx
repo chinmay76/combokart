@@ -5,22 +5,11 @@ import { BarChart, BookOpen, DollarSign, Factory, Instagram, MessageCircle, Pack
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-
-const inventoryData = [
-  { name: 'Classic Rakhi Kit', sku: 'RAKHI001', stock: 12, price: 499, minQty: 5, needsRestock: 'No' },
-  { name: 'Kids Rakhi Hamper', sku: 'KIDS001', stock: 6, price: 349, minQty: 5, needsRestock: 'Yes' },
-  { name: 'Diwali Combo Gold', sku: 'DIWALI001', stock: 15, price: 899, minQty: 10, needsRestock: 'No' },
-  { name: 'Pooja Samagri Set', sku: 'POOJA001', stock: 3, price: 599, minQty: 5, needsRestock: 'Yes' },
-];
+import { getProducts } from '@/lib/products';
 
 const orderData = [
   { id: '1001', customer: 'Rohan M.', product: 'Classic Rakhi Kit', status: 'Shipped', link: '#', date: 'Pending', payment: 'Prepaid' },
   { id: '1002', customer: 'Sneha S.', product: 'Kids Rakhi Kit', status: 'Delivered', link: '#', date: '15 July 2025', payment: 'COD' },
-];
-
-const profitData = [
-  { product: 'Classic Rakhi Kit', cost: 200, selling: 499, shipping: 60, packing: 20, profit: 219 },
-  { product: 'Diwali Combo Gold', cost: 350, selling: 899, shipping: 70, packing: 30, profit: 449 },
 ];
 
 const instagramPlan = [
@@ -34,6 +23,10 @@ const instagramPlan = [
 ];
 
 export default function AdminDashboard() {
+  const products = getProducts();
+  const SHIPPING_COST = 60; // Example shipping cost
+  const PACKING_COST = 20;  // Example packing cost
+
   return (
     <div className="container mx-auto py-10">
       <h1 className="text-3xl font-bold mb-2">Founder's Dashboard</h1>
@@ -60,21 +53,28 @@ export default function AdminDashboard() {
                       <TableHead>SKU</TableHead>
                       <TableHead>Stock Qty</TableHead>
                       <TableHead>Price</TableHead>
-                      <TableHead>Min Qty Alert</TableHead>
+                      <TableHead>Min Stock Alert</TableHead>
                       <TableHead>Restock Needed?</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {inventoryData.map((item, i) => (
-                      <TableRow key={i} className={item.needsRestock === 'Yes' ? 'bg-destructive/10' : ''}>
-                        <TableCell>{item.name}</TableCell>
-                        <TableCell>{item.sku}</TableCell>
-                        <TableCell>{item.stock}</TableCell>
-                        <TableCell>₹{item.price}</TableCell>
-                        <TableCell>{item.minQty}</TableCell>
-                        <TableCell><span className={`font-bold ${item.needsRestock === 'Yes' ? 'text-destructive' : 'text-green-600'}`}>{item.needsRestock}</span></TableCell>
-                      </TableRow>
-                    ))}
+                    {products.map((item) => {
+                      const needsRestock = item.stock <= item.minStock;
+                      return (
+                        <TableRow key={item.id} className={needsRestock ? 'bg-destructive/10' : ''}>
+                          <TableCell>{item.name}</TableCell>
+                          <TableCell>{item.sku}</TableCell>
+                          <TableCell>{item.stock}</TableCell>
+                          <TableCell>₹{item.price}</TableCell>
+                          <TableCell>{item.minStock}</TableCell>
+                          <TableCell>
+                            <span className={`font-bold ${needsRestock ? 'text-destructive' : 'text-green-600'}`}>
+                              {needsRestock ? 'Yes' : 'No'}
+                            </span>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </CardContent>
@@ -131,16 +131,21 @@ export default function AdminDashboard() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {profitData.map((item, i) => (
-                      <TableRow key={i}>
-                        <TableCell>{item.product}</TableCell>
-                        <TableCell>₹{item.cost}</TableCell>
-                        <TableCell>₹{item.selling}</TableCell>
-                        <TableCell>₹{item.shipping}</TableCell>
-                        <TableCell>₹{item.packing}</TableCell>
-                        <TableCell className="font-bold text-green-600">₹{item.profit}</TableCell>
-                      </TableRow>
-                    ))}
+                    {products.map((item) => {
+                      const profit = item.price - item.costPrice - SHIPPING_COST - PACKING_COST;
+                      return (
+                        <TableRow key={item.id}>
+                          <TableCell>{item.name}</TableCell>
+                          <TableCell>₹{item.costPrice}</TableCell>
+                          <TableCell>₹{item.price}</TableCell>
+                          <TableCell>₹{SHIPPING_COST}</TableCell>
+                          <TableCell>₹{PACKING_COST}</TableCell>
+                          <TableCell className={`font-bold ${profit > 0 ? 'text-green-600' : 'text-destructive'}`}>
+                            ₹{profit.toFixed(2)}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </CardContent>

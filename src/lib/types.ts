@@ -1,7 +1,12 @@
+
 export type Product = {
   id: string;
   name: string;
   slug: string;
+  sku: string;
+  stock: number;
+  minStock: number;
+  costPrice: number;
   description: string;
   whatsInside: string[];
   price: number;
