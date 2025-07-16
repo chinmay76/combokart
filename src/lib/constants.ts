@@ -6,6 +6,8 @@ export const CONTACT_INSTAGRAM = 'combokart.in';
 export const WHATSAPP_LINK = 'https://wa.me/919000000000';
 export const INSTAGRAM_LINK = 'https://instagram.com/combokart.in';
 
+export const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'combokart';
+
 export const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/shop', label: 'Shop' },
