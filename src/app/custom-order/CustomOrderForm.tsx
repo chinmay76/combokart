@@ -2,258 +2,188 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BOX_STYLES, BOX_ITEMS, getBoxItemCategories } from '@/lib/box-items';
+import type { BoxStyle, BoxItem } from '@/lib/types';
+import { useCart } from '@/context/CartProvider';
+import { CheckCircle, PackagePlus, ShoppingCart, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Sparkles, Lightbulb, LoaderCircle } from 'lucide-react';
-import { generateCustomGiftIdeas, type CustomGiftOutput } from '@/ai/flows/custom-gift-generator';
-import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
-const formSchema = z.object({
-  name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
-  whatsapp: z.string().min(10, { message: 'Please enter a valid WhatsApp number.' }).regex(/^\+?[1-9]\d{1,14}$/, { message: 'Invalid phone number format.' }),
-  occasion: z.string().min(3, { message: 'Please specify the occasion.' }),
-  quantity: z.coerce.number().min(1, { message: 'Quantity must be at least 1.' }),
-  budget: z.coerce.number().min(100, { message: 'Budget must be at least ₹100.' }),
-  details: z.string().optional(),
-});
-
-export function CustomOrderForm() {
+export function BoxBuilder() {
+    const [selectedBox, setSelectedBox] = useState<BoxStyle>(BOX_STYLES[0]);
+    const [selectedItems, setSelectedItems] = useState<BoxItem[]>([]);
+    const { addToCart } = useCart();
     const { toast } = useToast();
-    const form = useForm<z.infer<typeof formSchema>>({
-        resolver: zodResolver(formSchema),
-        defaultValues: {
-            name: '',
-            whatsapp: '',
-            occasion: '',
-            quantity: 1,
-            budget: 500,
-            details: '',
-        },
-    });
+    const itemCategories = getBoxItemCategories();
 
-    const [generatedIdeas, setGeneratedIdeas] = useState<CustomGiftOutput | null>(null);
-    const [isGenerating, setIsGenerating] = useState(false);
+    const totalPrice = selectedBox.price + selectedItems.reduce((sum, item) => sum + item.price, 0);
+    const MAX_ITEMS = 6;
 
-    async function handleGenerateIdeas() {
-      const { occasion, quantity, budget, details } = form.getValues();
-
-      if (!occasion || !quantity || !budget) {
-          toast({
-              title: "Please fill in the details",
-              description: "Occasion, Quantity, and Budget are needed to generate ideas.",
-              variant: "destructive",
-          });
-          return;
-      }
-
-      setIsGenerating(true);
-      setGeneratedIdeas(null);
-
-      try {
-          const result = await generateCustomGiftIdeas({
-              occasion,
-              quantity,
-              budgetPerKit: budget,
-              details: details || '',
-          });
-          setGeneratedIdeas(result);
-      } catch (error) {
-          console.error("Failed to generate custom gift ideas:", error);
-          toast({
-              title: "Error Generating Ideas",
-              description: "There was a problem contacting our AI assistant. Please try again.",
-              variant: "destructive",
-          });
-      } finally {
-          setIsGenerating(false);
-      }
-    }
-
-
-    function onSubmit(values: z.infer<typeof formSchema>) {
-        console.log('Custom Order Request:', values);
-        toast({
-            title: 'Request Sent! 🎉',
-            description: 'We have received your custom order request and will contact you on WhatsApp shortly.',
+    const handleToggleItem = (item: BoxItem) => {
+        setSelectedItems(prev => {
+            const isSelected = prev.find(i => i.id === item.id);
+            if (isSelected) {
+                return prev.filter(i => i.id !== item.id);
+            } else {
+                if (prev.length >= MAX_ITEMS) {
+                    toast({
+                        title: `You can add up to ${MAX_ITEMS} items.`,
+                        variant: 'destructive',
+                    });
+                    return prev;
+                }
+                return [...prev, item];
+            }
         });
-        form.reset();
-        setGeneratedIdeas(null);
-    }
+    };
+
+    const handleAddToCart = () => {
+        if (selectedItems.length === 0) {
+            toast({ title: "Your box is empty!", description: "Please add at least one item to your box.", variant: "destructive" });
+            return;
+        }
+
+        const customProduct = {
+            id: `custom-${Date.now()}`,
+            name: `Custom "${selectedBox.name}"`,
+            slug: `custom-box-${Date.now()}`,
+            price: totalPrice,
+            images: [selectedBox.image, ...selectedItems.map(i => i.image)],
+            description: 'A custom-built gift box.',
+            whatsInside: [selectedBox.name, ...selectedItems.map(i => i.name)],
+            isCustom: true,
+            // Add other required Product fields with default/placeholder values
+            sku: 'CUSTOM-001',
+            stock: 1,
+            minStock: 1,
+            costPrice: totalPrice * 0.6, // Dummy cost price
+            category: 'Gifting' as const,
+            deliveryTime: '2-4 days in Mumbai'
+        };
+
+        addToCart(customProduct, 1);
+        toast({
+            title: "Custom Box Added!",
+            description: "Your unique creation is now in your cart.",
+        });
+        // Reset for next creation
+        setSelectedItems([]);
+    };
 
     return (
-      <Card className="border-border shadow-lg">
-          <CardHeader>
-              <CardTitle>Tell Us What You Need</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                    <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Your Name</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="e.g., Chinmay Gujar" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="whatsapp"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>WhatsApp Number</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="e.g., 919876543210" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="occasion"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Occasion</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="e.g., Birthday, Corporate Gifting" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                        <FormField
-                            control={form.control}
-                            name="quantity"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Quantity</FormLabel>
-                                    <FormControl>
-                                        <Input type="number" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="budget"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Budget per Kit (₹)</FormLabel>
-                                    <FormControl>
-                                        <Input type="number" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    </div>
-                     <FormField
-                        control={form.control}
-                        name="details"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Any other details? (or use AI ideas below)</FormLabel>
-                                <FormControl>
-                                    <Textarea placeholder="Tell us more about what you're looking for..." {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            {/* Left Side: Item Selection */}
+            <div className="md:col-span-2">
+                <Card className="shadow-lg">
+                    <CardHeader>
+                        <CardTitle>1. Choose Your Items</CardTitle>
+                        <CardDescription>Select up to {MAX_ITEMS} goodies to add to your box.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Tabs defaultValue={itemCategories[0]}>
+                            <TabsList>
+                                {itemCategories.map(cat => <TabsTrigger key={cat} value={cat}>{cat}</TabsTrigger>)}
+                            </TabsList>
+                            {itemCategories.map(cat => (
+                                <TabsContent key={cat} value={cat}>
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                                        {BOX_ITEMS.filter(item => item.category === cat).map(item => {
+                                            const isSelected = !!selectedItems.find(i => i.id === item.id);
+                                            return (
+                                                <Card
+                                                    key={item.id}
+                                                    onClick={() => handleToggleItem(item)}
+                                                    className={cn(
+                                                        "cursor-pointer transition-all hover:scale-105",
+                                                        isSelected && "ring-2 ring-primary border-primary"
+                                                    )}
+                                                >
+                                                    <div className="relative">
+                                                        <Image src={item.image} alt={item.name} width={150} height={150} className="rounded-t-lg object-cover aspect-square" data-ai-hint={item.aiHint} />
+                                                        {isSelected && (
+                                                            <div className="absolute top-1 right-1 bg-primary text-primary-foreground rounded-full p-1">
+                                                                <CheckCircle className="h-4 w-4" />
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    <div className="p-2 text-center">
+                                                        <p className="text-sm font-medium truncate">{item.name}</p>
+                                                        <p className="text-xs text-muted-foreground">₹{item.price}</p>
+                                                    </div>
+                                                </Card>
+                                            );
+                                        })}
+                                    </div>
+                                </TabsContent>
+                            ))}
+                        </Tabs>
+                    </CardContent>
+                </Card>
+            </div>
 
-                    <div className="my-6 p-4 bg-secondary/50 rounded-lg border border-dashed">
-                      <div className="text-center">
-                        <h3 className="font-semibold">Need inspiration?</h3>
-                        <p className="text-sm text-muted-foreground mb-4">Let our AI help you design the perfect, profitable gift kit!</p>
-                        <Button type="button" onClick={handleGenerateIdeas} disabled={isGenerating}>
-                            {isGenerating ? (
-                                <><LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> Generating...</>
-                            ) : (
-                                <><Sparkles className="mr-2 h-4 w-4" /> Generate AI Ideas</>
-                            )}
+            {/* Right Side: Box Preview and Summary */}
+            <div className="md:col-span-1">
+                <Card className="sticky top-24 shadow-lg">
+                    <CardHeader>
+                        <CardTitle>2. Design Your Box</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        {/* Box Style Selector */}
+                        <div>
+                             <h3 className="text-sm font-semibold mb-2 text-muted-foreground">BOX STYLE</h3>
+                            <div className="grid grid-cols-2 gap-2">
+                               {BOX_STYLES.map(style => (
+                                    <div key={style.id} onClick={() => setSelectedBox(style)} className={cn("cursor-pointer rounded-lg border p-2 text-center hover:border-primary", selectedBox.id === style.id && "ring-2 ring-primary border-primary")}>
+                                        <Image src={style.image} alt={style.name} width={100} height={100} className="rounded-md object-cover mx-auto aspect-square" data-ai-hint={style.aiHint} />
+                                        <p className="text-xs mt-1 font-medium">{style.name}</p>
+                                        <p className="text-xs text-muted-foreground">+ ₹{style.price}</p>
+                                    </div>
+                               ))}
+                            </div>
+                        </div>
+
+                        {/* Selected Items */}
+                         <div>
+                            <h3 className="text-sm font-semibold mb-2 text-muted-foreground">WHAT'S INSIDE ({selectedItems.length}/{MAX_ITEMS})</h3>
+                            <ScrollArea className="h-48 w-full">
+                                <div className="space-y-2 pr-4">
+                                {selectedItems.length > 0 ? (
+                                    selectedItems.map(item => (
+                                        <div key={item.id} className="flex items-center justify-between text-sm bg-secondary/50 p-2 rounded-md">
+                                            <span>{item.name}</span>
+                                            <div className="flex items-center gap-2">
+                                                <span>₹{item.price}</span>
+                                                <Trash2 onClick={() => handleToggleItem(item)} className="h-4 w-4 cursor-pointer text-destructive hover:scale-125 transition-transform" />
+                                            </div>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <div className="text-center text-muted-foreground py-10">
+                                        <PackagePlus className="mx-auto h-8 w-8" />
+                                        <p>Add items from the left!</p>
+                                    </div>
+                                )}
+                                </div>
+                                <ScrollBar orientation="vertical" />
+                            </ScrollArea>
+                        </div>
+                    </CardContent>
+                    <CardFooter className="flex flex-col gap-4">
+                         <div className="w-full flex justify-between items-baseline text-xl font-bold border-t pt-4">
+                            <span>Total Price:</span>
+                            <span className="text-3xl text-primary">₹{totalPrice}</span>
+                        </div>
+                        <Button size="lg" className="w-full" onClick={handleAddToCart} disabled={selectedItems.length === 0}>
+                            <ShoppingCart className="mr-2 h-5 w-5" /> Add to Cart
                         </Button>
-                      </div>
-
-                      {isGenerating && (
-                          <div className="space-y-4 mt-6">
-                              <p className="text-center text-muted-foreground">Our AI is brainstorming... 🤖</p>
-                              {[...Array(2)].map((_, i) => (
-                                  <Card key={i} className="bg-background/50">
-                                      <CardHeader>
-                                          <Skeleton className="h-6 w-3/4" />
-                                      </CardHeader>
-                                      <CardContent className="space-y-4">
-                                          <Skeleton className="h-4 w-full" />
-                                          <Skeleton className="h-4 w-5/6" />
-                                          <Skeleton className="h-10 w-1/2 mt-4" />
-                                      </CardContent>
-                                      <CardFooter>
-                                          <Skeleton className="h-10 w-full" />
-                                      </CardFooter>
-                                  </Card>
-                              ))}
-                          </div>
-                      )}
-
-                      {generatedIdeas && generatedIdeas.ideas.length > 0 && (
-                          <div className="space-y-6 mt-6">
-                              <h3 className="text-2xl font-semibold text-center font-headline">AI-Generated Ideas</h3>
-                              {generatedIdeas.ideas.map((idea, index) => (
-                                  <Card key={index} className="shadow-md bg-background/50">
-                                      <CardHeader>
-                                          <CardTitle className="flex items-center gap-2 text-xl"><Lightbulb className="text-accent" /> {idea.ideaName}</CardTitle>
-                                      </CardHeader>
-                                      <CardContent className="space-y-4">
-                                          <p className="text-muted-foreground">{idea.description}</p>
-                                          <div>
-                                              <p className="font-semibold">Includes:</p>
-                                              <ul className="list-disc list-inside text-muted-foreground">
-                                                  {idea.items.map((item, i) => <li key={i}>{item}</li>)}
-                                              </ul>
-                                          </div>
-                                          <div className="flex justify-between items-center bg-background p-3 rounded-md border">
-                                              <span className="font-semibold">Suggested Price:</span>
-                                              <span className="text-xl font-bold text-primary">₹{idea.suggestedPrice}</span>
-                                          </div>
-                                      </CardContent>
-                                      <CardFooter>
-                                          <Button
-                                              type="button"
-                                              className="w-full"
-                                              onClick={() => {
-                                                  const ideaDetails = `Chosen AI Idea: ${idea.ideaName}\n\nDescription: ${idea.description}\n\nItems:\n- ${idea.items.join('\n- ')}\n\nSuggested Price: ₹${idea.suggestedPrice}`;
-                                                  form.setValue('details', ideaDetails);
-                                                  toast({ title: "Idea copied to details!", description: "The selected idea has been added to the 'details' field above." });
-                                              }}
-                                          >
-                                              Use This Idea
-                                          </Button>
-                                      </CardFooter>
-                                  </Card>
-                              ))}
-                          </div>
-                      )}
-                    </div>
-
-                    <Button type="submit" className="w-full" size="lg">Send Request</Button>
-                </form>
-            </Form>
-        </CardContent>
-      </Card>
+                    </CardFooter>
+                </Card>
+            </div>
+        </div>
     );
 }

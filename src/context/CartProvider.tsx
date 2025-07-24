@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
@@ -49,16 +50,21 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const addToCart = (product: Product, quantity = 1) => {
     setCartItems(prevItems => {
-      const existingItem = prevItems.find(item => item.product.id === product.id);
-      if (existingItem) {
-        return prevItems.map(item =>
-          item.product.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
-        );
+      // For non-custom products, we stack them
+      if (!product.isCustom) {
+        const existingItem = prevItems.find(item => item.product.id === product.id && !item.product.isCustom);
+        if (existingItem) {
+          return prevItems.map(item =>
+            item.product.id === product.id
+              ? { ...item, quantity: item.quantity + quantity }
+              : item
+          );
+        }
       }
+      // For custom products, or new non-custom products, we add them as a new line item
       return [...prevItems, { product, quantity }];
     });
+
     toast({
       title: "Added to cart! 🛒",
       description: `${product.name} is now in your shopping cart.`,

@@ -1,4 +1,5 @@
 
+
 export type Product = {
   id: string;
   name: string;
@@ -14,7 +15,25 @@ export type Product = {
   category: 'Rakhi' | 'Diwali' | 'Gifting' | 'School';
   deliveryTime: string;
   aiHint?: string;
+  isCustom?: boolean; // Used for custom boxes in cart
 };
+
+export type BoxStyle = {
+  id: string;
+  name: string;
+  price: number;
+  image: string;
+  aiHint: string;
+}
+
+export type BoxItem = {
+  id: string;
+  name: string;
+  price: number;
+  image: string;
+  category: 'Sweets' | 'Decor' | 'Other';
+  aiHint: string;
+}
 
 export type CartItem = {
   product: Product;
