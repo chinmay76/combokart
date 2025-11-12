@@ -40,7 +40,7 @@ const PersonalizedRecommendationsOutputSchema = z.object({
       shortDescription: z
         .string()
         .describe('A brief description of the product.'),
-      imageUrl: z.string().describe('URL of the product image. MUST be a placeholder from https://placehold.co, for example: "https://placehold.co/400x400.png".'),
+      imageUrl: z.string().describe('URL of the product image. MUST be a placeholder from https://picsum.photos, using a unique seed for each image, for example: "https://picsum.photos/seed/1/400/400", "https://picsum.photos/seed/2/400/400".'),
       price: z.number().describe('The price of the product in INR.'),
     })
   ).describe('An array of personalized product recommendations.'),
@@ -67,7 +67,7 @@ const prompt = ai.definePrompt({
   **Instructions:**
   - Generate products relevant to the user's history and the season.
   - **Crucially, ensure the 'price' for each recommended product is realistic for this type of business and falls between ₹300 and ₹1300.**
-  - For the imageUrl, you MUST use a placeholder image from https://placehold.co. For example: "https://placehold.co/400x400.png". Do not use any other domain.
+  - For the imageUrl, you MUST use a placeholder image from https://picsum.photos, with a different seed number for each recommendation (e.g., https://picsum.photos/seed/1/400/400, https://picsum.photos/seed/2/400/400, etc.). Do not use any other domain.
   - Format the output strictly as a JSON object adhering to the schema.
 
   **Context:**
